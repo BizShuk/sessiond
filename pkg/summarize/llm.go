@@ -81,7 +81,7 @@ func (l *LLM) Summarize(
 		// 800 leaves room for a "<thought>...</thought>" scratchpad that
 		// some models emit before the real summary, plus the actual
 		// sentence. 96 was too tight and got cut off mid-thought.
-		MaxTokens: 800,
+		Options: core.ModelOptions{MaxTokens: 800},
 	})
 	if err != nil {
 		if ctx.Err() != nil {

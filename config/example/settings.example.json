@@ -1,4 +1,5 @@
 {
+  "metric_url": "https://victoriametrics.local:8428/api/v1/write",
   "_comment": "sessiond settings.json — copied to ~/.config/<app>/settings.json by `sessiond config default`. Layered with config.yaml if both present (local wins). See config.example.yaml for env-var mapping.",
 
   "sessiond": {

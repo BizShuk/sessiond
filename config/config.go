@@ -17,6 +17,7 @@
 package config
 
 import (
+	"github.com/bizshuk/agentsdk/provider/usagemetric"
 	"os"
 
 	gosdkcfg "github.com/bizshuk/gosdk/config"
@@ -32,6 +33,8 @@ const APP_NAME = "superset"
 // the lowest layer — the single source of sessiond's defaults.
 func Load() {
 	gosdkcfg.Default(gosdkcfg.WithAppName(APP_NAME), gosdkcfg.WithDefaultValue(string(example.Settings)))
+	// 每次 agentSDK chat 呼叫的 token 與費用都送到 VictoriaMetrics (llm_tokens / llm_cost_usd).
+	usagemetric.Install("sessiond", viper.GetString("metric_url"))
 }
 
 // HooksPaused reports whether hook ingestion is disabled.

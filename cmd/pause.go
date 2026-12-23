@@ -8,7 +8,7 @@ import (
 	gosdkconfig "github.com/bizshuk/gosdk/cmd/config"
 	"github.com/spf13/cobra"
 
-	"github.com/bizshuk/sessiond/pkg/hook"
+	"github.com/bizshuk/sessiond/svc/hook"
 )
 
 // PauseCmd implements `sessiond pause <hook>`.

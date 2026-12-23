@@ -8,10 +8,13 @@ import (
 	gosdkcfg "github.com/bizshuk/gosdk/config"
 	"github.com/spf13/cobra"
 
-	"github.com/bizshuk/sessiond/pkg/hook"
+	"github.com/bizshuk/sessiond/svc/hook"
 )
 
-var installHookCommand string
+var (
+	installApply       bool
+	installHookCommand string
+)
 
 // InstallHookCmd implements `sessiond install hook <name>`.
 var InstallHookCmd = &cobra.Command{

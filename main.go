@@ -1,6 +1,4 @@
-// Command sessiond ingests AI-coding session turns from agent hooks and appends
-// one-line summaries to per-session JSONL files that the superset VSCode panel
-// reads. See ./cmd for command definitions.
+// Command sessiond runs named agent lifecycle hooks. See ./cmd.
 package main
 
 import (

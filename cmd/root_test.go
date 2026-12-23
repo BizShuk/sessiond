@@ -1,45 +1,23 @@
 package cmd
 
 import (
-	"strings"
 	"testing"
-
-	"github.com/spf13/cobra"
 )
 
-func TestRootIncludesUninstall(t *testing.T) {
+func TestRootOmitsSummarizeInstall(t *testing.T) {
 	root := NewRootCmd()
-	command, _, err := root.Find([]string{"uninstall"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if command.Name() != "uninstall" {
-		t.Fatalf("got command %q", command.Name())
-	}
 	if root.Version != "0.2.0" {
 		t.Fatalf("version = %q, want 0.2.0", root.Version)
 	}
-	if command.Flags().Lookup("apply") == nil {
-		t.Fatal("uninstall missing --apply")
+	if _, _, err := root.Find([]string{"uninstall"}); err == nil {
+		t.Fatal("uninstall still registered")
 	}
-}
-
-func TestInstallCommandsDescribeProjectTargets(t *testing.T) {
-	for _, command := range []*cobra.Command{InstallCmd, UninstallCmd} {
-		if !strings.Contains(command.Long, "<project>/.claude/settings.json") ||
-			!strings.Contains(command.Long, "<project>/.codex/config.toml") {
-			t.Errorf("%s help omits project targets: %s", command.Name(), command.Long)
-		}
-		if strings.Contains(command.Long, "~/.claude") || strings.Contains(command.Long, "~/.codex") {
-			t.Errorf("%s help still mentions user targets: %s", command.Name(), command.Long)
-		}
+	command, _, err := root.Find([]string{"install"})
+	if err != nil {
+		t.Fatal(err)
 	}
-}
-
-func TestUninstallRejectsArguments(t *testing.T) {
-	command := UninstallCmd
-	if err := command.Args(command, []string{"extra"}); err == nil {
-		t.Fatal("uninstall accepted positional argument")
+	if command.RunE != nil || command.Run != nil {
+		t.Fatal("install still writes the summarize project hook")
 	}
 }
 

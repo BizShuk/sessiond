@@ -8,10 +8,6 @@ import (
 )
 
 const (
-	// Summarize is the JSONL turn ingestor invoked as `sessiond hook claude`
-	// or `sessiond hook codex`. It has no script installer; project wiring
-	// stays on `sessiond install`.
-	Summarize = "summarize"
 	// SessionIndex is the daily session index invoked as
 	// `sessiond hook session-index [host]`.
 	SessionIndex = "session-index"
@@ -32,7 +28,7 @@ type InstallOptions struct {
 // Hook is one named entry point behind `sessiond hook <name> [param...]`.
 // Params after the name are the hook parameters; the agent JSON payload
 // stays on stdin. Run and Install may be nil when the command is wired
-// elsewhere (summarize).
+// elsewhere.
 type Hook struct {
 	Name    string
 	Run     func(context.Context, []string) error
@@ -68,8 +64,7 @@ func Names() []string {
 	return out
 }
 
-// Dispatch runs a registered hook. The summarize agents are not dispatched
-// here; the CLI calls RunContext for claude and codex.
+// Dispatch runs a registered hook.
 func Dispatch(ctx context.Context, name string, args []string) error {
 	h, ok := registry[name]
 	if !ok || h.Run == nil {
@@ -78,7 +73,7 @@ func Dispatch(ctx context.Context, name string, args []string) error {
 	return h.Run(ctx, args)
 }
 
-// Install runs a hook's installer. Summarize has none.
+// Install runs a hook's installer.
 func Install(name string, opts InstallOptions) error {
 	h, ok := registry[name]
 	if !ok || h.Install == nil {

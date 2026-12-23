@@ -12,8 +12,8 @@ import (
 func NewRootCmd() *cobra.Command {
 	root := &cobra.Command{
 		Use:           "sessiond",
-		Short:         "AI-coding session summary ingestor",
-		Long:          "Reads Claude Code and Codex hook payloads and appends turn summaries to JSONL files under ~/.config/superset/data/sessions/.",
+		Short:         "Agent lifecycle hooks",
+		Long:          "Runs named agent hooks. session-index records one line per session under ~/.config/sessiond/data/.",
 		SilenceUsage:  true, // do not dump usage on run-time errors
 		SilenceErrors: true, // root prints errors itself with a clean format
 		Version:       "0.2.0",
@@ -23,7 +23,6 @@ func NewRootCmd() *cobra.Command {
 	root.AddCommand(gosdkcmd.ConfigCmd)
 	root.AddCommand(HookCmd)
 	root.AddCommand(InstallCmd)
-	root.AddCommand(UninstallCmd)
 	root.AddCommand(PauseCmd)
 	root.AddCommand(ResumeCmd)
 

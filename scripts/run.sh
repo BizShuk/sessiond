@@ -3,7 +3,7 @@
 set -eu
 
 root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
-app="${HOME}/.config/superset"
+app="${HOME}/.config/sessiond"
 index="${HOME}/.config/sessiond/data"
 
 mkdir -p "$app/data" "$app/logs" "$index"

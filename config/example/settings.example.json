@@ -1,11 +1,16 @@
 {
   "metric_url": "https://victoriametrics.local:8428/api/v1/write",
-  "_comment": "sessiond settings.json — copied to ~/.config/<app>/settings.json by `sessiond config default`. Layered with config.yaml if both present (local wins). See config.example.yaml for env-var mapping.",
+  "_comment": "sessiond settings.json — copied to ~/.config/<app>/settings.json by `sessiond config default`. Layered with config.yaml if both present (local wins).",
 
   "sessiond": {
     "hooks": {
-      "paused": false,
-      "_paused_doc": "Default value; sessiond pause/resume persist the override app-wide via gosdk config in ~/.config/superset/settings.local.json"
+      "summarize": {
+        "paused": false
+      },
+      "session-index": {
+        "paused": false
+      },
+      "_paused_doc": "Per-hook flag. sessiond pause/resume <hook> write sessiond.hooks.<hook>.paused into ~/.config/superset/settings.json"
     },
     "summarizer": {
       "provider": "auto",

@@ -24,7 +24,8 @@
 | 攝取 | Ingest | 解析逐字稿、取出尚未處理的事件的過程 | `pkg/ingest` |
 | 冪等同步 | Idempotent Sync | 重複觸發只 append 新 turn、不重複也不重寫 meta 的性質；由 turn count 比對達成 | `pkg/store` |
 | 掛鉤佈線 | Hook Wiring | 把本工具註冊進 agent 設定檔的動作 | `pkg/install` |
-| 暫停旗標 | Paused Flag | app-level 設定中的 `sessiond.hooks.paused`，控制所有 project 的攝取 | `pause` / `resume` |
+| 暫停旗標 | Paused Flag | `sessiond.hooks.<hook>.paused`, 只停該 hook | `pause <hook>` / `resume <hook>` |
+| Session Index | Session Index | 當日 session 一行索引, host 由 hook parameter 決定 | `hook session-index` |
 
 ### 事件來源 (Event Sources)
 
@@ -51,7 +52,7 @@
 | --- | --- | --- |
 | `sessiond.summarizer.provider` | `minimax` | agentsdk registry 中的 provider 名稱 |
 | `sessiond.summarizer.model` | `MiniMax-M3` | 該 provider catalog 內的 model id |
-| `sessiond.hooks.paused` | `false` | 全域暫停攝取 |
+| `sessiond.hooks.<hook>.paused` | `false` | 暫停該 hook; 寫在 `settings.json` |
 | `<PROVIDER>_API_KEY` | — | 對應 provider 的 API key，未設即降級 heuristic |
 
 ## 不變條件 (Invariants)

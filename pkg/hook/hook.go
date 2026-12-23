@@ -32,6 +32,10 @@ import (
 	"github.com/bizshuk/sessiond/pkg/summarize"
 )
 
+func init() {
+	Register(Hook{Name: Summarize})
+}
+
 // RunOptions configures one invocation. Fields are plumbing for the cobra
 // glue and tests; defaults are filled by WithDefaults.
 type RunOptions struct {
@@ -172,7 +176,7 @@ func withDefaults(o RunOptions) RunOptions {
 		}
 	}
 	if o.HooksPaused == nil {
-		o.HooksPaused = sessiondcfg.HooksPaused
+		o.HooksPaused = func() (bool, error) { return sessiondcfg.HookPaused(Summarize) }
 	}
 	if o.Now == nil {
 		o.Now = func() time.Time { return time.Now() }

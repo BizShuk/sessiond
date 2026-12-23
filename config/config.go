@@ -37,9 +37,13 @@ func Load() {
 	usagemetric.Install("sessiond", viper.GetString("metric_url"))
 }
 
-// HooksPaused reports whether hook ingestion is disabled.
-func HooksPaused() (bool, error) {
-	return viper.GetBool("sessiond.hooks.paused"), nil
+// HookPaused reports whether one named hook is disabled.
+// The flag lives at sessiond.hooks.<name>.paused in settings.json.
+func HookPaused(name string) (bool, error) {
+	if name == "" {
+		return false, nil
+	}
+	return viper.GetBool("sessiond.hooks." + name + ".paused"), nil
 }
 
 // SummarizerProvider returns the configured provider name. Accepted values

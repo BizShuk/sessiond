@@ -53,8 +53,11 @@ func TestRootIncludesPauseAndResume(t *testing.T) {
 		if command.Name() != name {
 			t.Fatalf("got command %q, want %q", command.Name(), name)
 		}
-		if err := command.Args(command, []string{"extra"}); err == nil {
-			t.Errorf("%s accepted positional argument", name)
+		if err := command.Args(command, nil); err == nil {
+			t.Errorf("%s accepted no hook name", name)
+		}
+		if err := command.Args(command, []string{"session-index"}); err != nil {
+			t.Errorf("%s rejected hook name: %v", name, err)
 		}
 	}
 	command, _, err := root.Find([]string{"stop"})

@@ -10,13 +10,16 @@ heuristic(取 user prompt)。換 provider 只需改 `sessiond.summarizer.provide
 ## 用法 (Usage)
 
 ```bash
-sessiond hook <claude|codex>  # 由 lifecycle hook 呼叫,讀 stdin JSON,exit 0
-sessiond install             # dry-run 預覽要註冊的 hook 設定
-sessiond install --apply     # 實際寫入(自動備份 + symlink 警告)
-sessiond uninstall           # dry-run 預覽要移除的 sessiond hooks
-sessiond uninstall --apply   # 備份後只移除 sessiond-owned hooks
-sessiond pause               # 立即暫停所有 hook ingestion
-sessiond resume              # 恢復 hook ingestion
+sessiond hook <claude|codex>                 # 摘要 ingestor, 讀 stdin JSON, exit 0
+sessiond hook session-index [host]           # 當日 session 索引; host 是 hook parameter
+sessiond install                             # dry-run 預覽 summarize 的 project hook
+sessiond install --apply                     # 寫入 Claude / Codex 的 summarize hook
+sessiond install hook session-index          # dry-run 預覽 session-index.sh
+sessiond install hook session-index --apply  # 寫入 config/hooks/session-index.sh
+sessiond uninstall                           # dry-run 預覽要移除的 summarize hooks
+sessiond uninstall --apply                   # 備份後只移除 sessiond-owned hooks
+sessiond pause <hook>                        # 暫停一個 hook (summarize | session-index)
+sessiond resume <hook>                       # 恢復一個 hook
 sessiond --version
 ```
 
@@ -26,7 +29,9 @@ LLM rate limit 是例外的等待路徑，會 pause 1 分鐘後重試。
 hook 是 best-effort：不會因 ingestion error 回傳非零 exit code（`exit 2` 會 block Claude 的
 Stop）。但為了不丟失 rate-limited LLM event，HTTP 429 會讓目前 hook 同步等待後再處理。
 
-`pause` / `resume` 透過 gosdk `config --update` 寫入 app-level `~/.config/superset/settings.local.json` 的 `sessiond.hooks.paused`，控制所有 project 的 ingestion；這與 project `.claude/settings.json` / `.codex/config.toml` 的 hook wiring 分離。`pause` 立即生效且不 flush 既有 session；paused 期間的 hook 會被忽略，`resume` 不會重播。Claude paused hook 保持空 stdout，Codex 仍回覆 `{"continue": true}`，因此不會阻擋 agent。
+`pause <hook>` / `resume <hook>` 透過 gosdk `config --update` 寫入 `~/.config/superset/settings.json` 的 `sessiond.hooks.<hook>.paused`。每個 hook 自己讀自己的 flag。這與 project `.claude/settings.json` / `.codex/config.toml` 的 hook wiring 分離。`pause` 立即生效且不 flush 既有 session; paused 期間的事件被忽略, `resume` 不會重播。Claude paused hook 保持空 stdout, Codex 仍回覆 `{"continue": true}`。
+
+具名 hook 的參數是命令列上 hook 名稱後面的 positional arguments, agent JSON 仍走 stdin。`session-index` 的參數是 host (`claude`, `grok`, `agy`, `antigravity`); 省略時有 `GROK_HOOK_EVENT` 記成 `grok`, 否則記成 `claude`。安裝出的 `session-index.sh` 把 `"$@"` 原樣轉給 `sessiond hook session-index`。要固定 host 就用 `sessiond install hook session-index --command '<line>' --apply`。索引寫到 `~/.config/sessiond/data/<host>.<YYYY-MM-DD>.md`, 一行一個 session (`- <session_id> | <cwd> | <topic>`), 超過 30 天的檔案會刪除。
 
 ## 輸出契約 (Storage contract)
 

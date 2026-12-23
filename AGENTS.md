@@ -52,8 +52,8 @@ model                      ← leaf，被所有人 import，不 import 任何人
   不重複、不重寫 meta。冪等性由 turn count 比對決定，不依賴外部狀態。
 - `workspace 以 %2F 編碼成單一目錄段`：一次 `readdir` 就能列出某 workspace
   的所有 session，不需遞迴。編碼可逆，因此不需要額外的路徑索引。
-- `pause/resume 寫在 app-level 設定`：`~/.config/superset/settings.local.json`
-  的 `sessiond.hooks.paused` 控制所有 project，與 project 層的 hook wiring
+- `pause/resume 寫在 app-level 設定`：`~/.config/superset/settings.json`
+  的 `sessiond.hooks.<hook>.paused` 只停該 hook, 與 project 層的 hook wiring
   （`.claude/settings.json` / `.codex/config.toml`）刻意分離 —
   暫停不該需要動每一個 project 的設定檔。
 

@@ -42,7 +42,7 @@ func TestSessionIndexClaudeUpsertKeepsKnownFields(t *testing.T) {
 	if err := RunSessionIndex(opts); err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(dir, "claude.2026-08-02.md")
+	path := filepath.Join(dir, "claude", "claude.2026-08-02.md")
 	got := mustRead(t, path)
 	if got != "- s1 | /work/app | renamed\n" {
 		t.Fatalf("line = %q", got)
@@ -86,7 +86,7 @@ func TestSessionIndexGrokSkipsShutdownAndReadsSummary(t *testing.T) {
 	if err := RunSessionIndex(opts); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "grok.2026-08-02.md")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(dir, "grok", "grok.2026-08-02.md")); !os.IsNotExist(err) {
 		t.Fatalf("shutdown wrote a file: %v", err)
 	}
 
@@ -102,7 +102,7 @@ func TestSessionIndexGrokSkipsShutdownAndReadsSummary(t *testing.T) {
 	if err := RunSessionIndex(opts); err != nil {
 		t.Fatal(err)
 	}
-	got := mustRead(t, filepath.Join(dir, "grok.2026-08-02.md"))
+	got := mustRead(t, filepath.Join(dir, "grok", "grok.2026-08-02.md"))
 	if got != "- s2 | /from/summary | grok title\n" {
 		t.Fatalf("line = %q", got)
 	}
@@ -136,7 +136,7 @@ func TestSessionIndexAgyUsesQueryAndBrainID(t *testing.T) {
 	if stdout.String() != "{}\n" {
 		t.Fatalf("stdout = %q", stdout.String())
 	}
-	got := mustRead(t, filepath.Join(dir, "antigravity.2026-08-02.md"))
+	got := mustRead(t, filepath.Join(dir, "antigravity", "antigravity.2026-08-02.md"))
 	want := "- 01234567-89ab-cdef-0123-456789abcdef | /work/a b | agy title\n"
 	if got != want {
 		t.Fatalf("line = %q", got)
@@ -145,8 +145,8 @@ func TestSessionIndexAgyUsesQueryAndBrainID(t *testing.T) {
 
 func TestSessionIndexPrunesOldFiles(t *testing.T) {
 	opts, dir, _ := indexOpts(t, `{"session_id":"s1","cwd":"/work"}`)
-	old := filepath.Join(dir, "claude.2020-01-01.md")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	old := filepath.Join(dir, "claude", "claude.2020-01-01.md")
+	if err := os.MkdirAll(filepath.Dir(old), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(old, []byte("- old | /x | y\n"), 0o644); err != nil {

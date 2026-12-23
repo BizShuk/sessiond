@@ -71,7 +71,7 @@ func (in indexInput) transcript() string {
 }
 
 // RunSessionIndex records one session line in
-// ~/.config/sessiond/data/<host>.<YYYY-MM-DD>.md. That directory is the
+// ~/.config/sessiond/data/<agent>/<agent>.<YYYY-MM-DD>.md. That tree is the
 // index contract (one line per session). It is separate from the superset
 // JSONL store.
 func RunSessionIndex(opts IndexOptions) error {
@@ -168,10 +168,11 @@ func finishIndex(opts IndexOptions, host, id, cwd, topic string) error {
 func writeIndex(opts IndexOptions, host, id, cwd, topic string) error {
 	cwd = cleanField(cwd)
 	topic = cleanField(topic)
-	if err := os.MkdirAll(opts.DataDir, 0o755); err != nil {
+	dir := filepath.Join(opts.DataDir, host)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	path := filepath.Join(opts.DataDir, host+"."+opts.Now().Format("2006-01-02")+".md")
+	path := filepath.Join(dir, host+"."+opts.Now().Format("2006-01-02")+".md")
 	if prevCwd, prevTopic, ok := previousFields(path, id); ok {
 		if cwd == "" && prevCwd != "" && prevCwd != "(unknown)" {
 			cwd = prevCwd
@@ -387,20 +388,31 @@ func atomicWrite(dir, path string, body []byte) error {
 }
 
 func pruneIndex(dir string, now time.Time) error {
-	entries, err := os.ReadDir(dir)
+	agents, err := os.ReadDir(dir)
 	if err != nil {
 		return err
 	}
 	cutoff := now.Add(-indexKeep)
-	for _, entry := range entries {
-		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".md") {
+	for _, agent := range agents {
+		if !agent.IsDir() {
 			continue
 		}
-		info, err := entry.Info()
-		if err != nil || !info.ModTime().Before(cutoff) {
-			continue
+		files, err := os.ReadDir(filepath.Join(dir, agent.Name()))
+		if err != nil {
+			return err
 		}
-		_ = os.Remove(filepath.Join(dir, entry.Name()))
+		prefix := agent.Name() + "."
+		for _, file := range files {
+			name := file.Name()
+			if file.IsDir() || !strings.HasPrefix(name, prefix) || !strings.HasSuffix(name, ".md") {
+				continue
+			}
+			info, err := file.Info()
+			if err != nil || !info.ModTime().Before(cutoff) {
+				continue
+			}
+			_ = os.Remove(filepath.Join(dir, agent.Name(), name))
+		}
 	}
 	return nil
 }

@@ -31,7 +31,7 @@ Stop）。但為了不丟失 rate-limited LLM event，HTTP 429 會讓目前 hook
 
 `pause <hook>` / `resume <hook>` 透過 gosdk `config --update` 寫入 `~/.config/superset/settings.json` 的 `sessiond.hooks.<hook>.paused`。每個 hook 自己讀自己的 flag。這與 project `.claude/settings.json` / `.codex/config.toml` 的 hook wiring 分離。`pause` 立即生效且不 flush 既有 session; paused 期間的事件被忽略, `resume` 不會重播。Claude paused hook 保持空 stdout, Codex 仍回覆 `{"continue": true}`。
 
-具名 hook 的參數是命令列上 hook 名稱後面的 positional arguments, agent JSON 仍走 stdin。`session-index` 的參數是 host (`claude`, `grok`, `agy`, `antigravity`); 省略時有 `GROK_HOOK_EVENT` 記成 `grok`, 否則記成 `claude`。安裝出的 `session-index.sh` 把 `"$@"` 原樣轉給 `sessiond hook session-index`。要固定 host 就用 `sessiond install hook session-index --command '<line>' --apply`。索引寫到 `~/.config/sessiond/data/<host>.<YYYY-MM-DD>.md`, 一行一個 session (`- <session_id> | <cwd> | <topic>`), 超過 30 天的檔案會刪除。
+具名 hook 的參數是命令列上 hook 名稱後面的 positional arguments, agent JSON 仍走 stdin。`session-index` 的參數是 host (`claude`, `grok`, `agy`, `antigravity`); 省略時有 `GROK_HOOK_EVENT` 記成 `grok`, 否則記成 `claude`。安裝出的 `session-index.sh` 把 `"$@"` 原樣轉給 `sessiond hook session-index`。要固定 host 就用 `sessiond install hook session-index --command '<line>' --apply`。索引寫到 `~/.config/sessiond/data/<agent>/<agent>.<YYYY-MM-DD>.md`, 一行一個 session (`- <session_id> | <cwd> | <topic>`), 超過 30 天的檔案會刪除。
 
 ## 輸出契約 (Storage contract)
 

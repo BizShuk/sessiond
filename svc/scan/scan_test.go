@@ -3,6 +3,7 @@ package scan
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -146,6 +147,24 @@ func TestSelection(t *testing.T) {
 		c.opts.Home, c.opts.Now = dir, now
 		if rep := run(t, c.opts); len(rep.Hits) != c.want {
 			t.Errorf("%s: %d hits, want %d", name, len(rep.Hits), c.want)
+		}
+	}
+}
+
+func TestShowReplaced(t *testing.T) {
+	now := time.Now()
+	for _, full := range []bool{false, true} {
+		dir := home(t, now.Add(-time.Hour), ".claude/projects/-work/s1.jsonl")
+		opts := Options{Home: dir, Now: now, Show: true, Full: full, Apply: true}
+		if h := run(t, opts).Hits[0]; !h.Replaced || (len(h.Values) == 1) != full {
+			t.Errorf("full %v, just replaced: %+v", full, h)
+		}
+		hits := run(t, opts).Hits
+		if !full && len(hits) != 0 {
+			t.Errorf("replaced earlier, without full: %+v", hits)
+		}
+		if full && (len(hits) != 1 || hits[0].Replaced || len(hits[0].Earlier) != 1 || !slices.Equal(hits[0].Earlier[0].Keys, []string{"password"})) {
+			t.Errorf("replaced earlier, with full: %+v", hits)
 		}
 	}
 }

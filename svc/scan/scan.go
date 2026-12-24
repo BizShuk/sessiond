@@ -30,15 +30,17 @@ type Options struct {
 	Since   time.Time // files changed after this
 	Filter  *redact.Filter
 	Apply   bool // replace; otherwise only report
-	Show    bool // keep the found values in the hits
+	Show    bool // keep the values that are still in the files in the hits
+	Full    bool // with Show: also those replaced now or by an earlier scan
 	Now     time.Time
 }
 
-// Hit is one file with secrets. It holds the values only when Options.Show is set.
+// Hit is one file with secrets, or with Options.Full one that had them. It holds the values only when Options.Show is set.
 type Hit struct {
 	Agent, Session, Path string
 	Counts               map[string]int // by "<category>.<kind>"
 	Values               []sanitize.Value
+	Earlier              []sanitize.Value // replaced before this scan; only the placeholders are left
 	Replaced             bool
 	Skipped              string // why Apply left the file alone
 }
@@ -113,14 +115,17 @@ func process(f file, opts Options, active bool) (*Hit, error) {
 	if err != nil {
 		return nil, err
 	}
-	if len(res.Findings) == 0 {
-		return nil, nil
-	}
 	hit := &Hit{Agent: f.agent, Session: f.session, Path: f.path, Counts: res.Counts()}
 	if opts.Show {
 		hit.Values = res.Values()
+		if opts.Full {
+			hit.Earlier = res.Earlier()
+		}
 	}
-	if !opts.Apply {
+	if len(res.Findings) == 0 && len(hit.Earlier) == 0 {
+		return nil, nil
+	}
+	if !opts.Apply || len(res.Findings) == 0 {
 		return hit, nil
 	}
 	if active {
@@ -132,6 +137,9 @@ func process(f file, opts Options, active bool) (*Hit, error) {
 		return hit, err
 	}
 	hit.Replaced = true
+	if !opts.Full {
+		hit.Values = nil
+	}
 	return hit, nil
 }
 

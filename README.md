@@ -13,7 +13,8 @@ sessiond install hook session-index --apply  # 寫入 config/hooks/session-index
 sessiond hook redact                         # 遮蔽 prompt 與 tool 輸出 (Claude Code)
 sessiond install hook redact --apply         # 寫入 config/hooks/redact.sh, 並印出要加進 Claude Code 的設定
 sessiond scan [session-id]                   # 列出含密碼或憑證的 session 檔案 (只報告)
-sessiond scan --show                         # 同時列出找到的值 (明文)
+sessiond scan --show                         # 同時列出尚未替換的值 (明文)
+sessiond scan --show full                    # 連已替換的項目也列出
 sessiond scan --apply                        # 就地替換成 [PASSWORD_1] 這類 placeholder
 sessiond pause <hook>                        # 暫停一個 hook (session-index, redact)
 sessiond resume <hook>                       # 恢復一個 hook
@@ -33,7 +34,7 @@ sessiond --version
 ### `scan`
 
 - 範圍: `claude`, `grok`, `antigravity`, `agy` 的 session 紀錄. `--days N` 是最近 N 天有變動的檔案 (預設 1, `0` = 全部), `--agent` 選 agent, `--only credential,password,pii` 選類別.
-- 報告預設只有檔案與數量. `--show` 在每個檔案下列出 placeholder 與找到的值 (明文), 用來確認誤判; 請在自己的 terminal 執行, 由 agent 執行會把值寫進它的 session. 有檔案處理失敗時 exit 1.
+- 報告預設只有檔案與數量. `--show` 在每個檔案下列出 placeholder, 尚未替換的值 (明文) 與可能的 key 名稱 (由值前面的文字或 JSON key 推測, 推不出就不顯示), 用來確認誤判. `--show full` 另外列出已替換的項目: 這次 `--apply` 替換的仍有原值, 先前替換的只剩 placeholder 與 key 名稱; 請在自己的 terminal 執行, 由 agent 執行會把值寫進它的 session. 有檔案處理失敗時 exit 1.
 - `--apply` 不可復原, 也不留備份, 因為備份會留下同一批憑證.
 - 整個 session 最近 10 分鐘有寫入就跳過, 標成 `skipped: in use`; 結束後再跑一次.
 - 只改含憑證的字串, 其他位元組, 檔案時間與權限不變. 圖片與簽章不檢查.

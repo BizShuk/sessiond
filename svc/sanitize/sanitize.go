@@ -23,7 +23,7 @@ const maxWord = 4000
 
 // Text redacts plain text.
 func Text(f *redact.Filter, text []byte) ([]byte, Result) {
-	res := Result{f.Redact(string(text)), []string{string(text)}}
+	res := Result{f.Redact(string(text)), []string{string(text)}, []string{""}}
 	if len(res.Findings) == 0 {
 		return text, res
 	}
@@ -61,6 +61,7 @@ func JSONL(f *redact.Filter, file []byte) ([]byte, Result, error) {
 type span struct {
 	start, end int
 	plain      bool
+	key        string // of the JSON value, raw; empty for plain text
 }
 
 // values appends the string values of a valid JSON doc that starts at offset at.
@@ -82,7 +83,7 @@ func values(doc []byte, at int, out []span) []span {
 			continue
 		}
 		if !opaque[key] {
-			out = append(out, span{start: at + start, end: at + end})
+			out = append(out, span{start: at + start, end: at + end, key: key})
 		}
 	}
 	return out
@@ -90,7 +91,7 @@ func values(doc []byte, at int, out []span) []span {
 
 func replace(f *redact.Filter, src []byte, spans []span) ([]byte, Result, error) {
 	var kept []span
-	var texts []string
+	var texts, keys []string
 	for _, s := range spans {
 		text := string(src[s.start:s.end])
 		if !s.plain {
@@ -101,9 +102,9 @@ func replace(f *redact.Filter, src []byte, spans []span) ([]byte, Result, error)
 		if text == "" || len(text) > maxWord && !strings.ContainsAny(text[:maxWord], " \n") {
 			continue
 		}
-		kept, texts = append(kept, s), append(texts, text)
+		kept, texts, keys = append(kept, s), append(texts, text), append(keys, s.key)
 	}
-	res := Result{f.Redact(texts...), texts}
+	res := Result{f.Redact(texts...), texts, keys}
 	if len(res.Findings) == 0 {
 		return src, res, nil
 	}

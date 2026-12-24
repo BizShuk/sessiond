@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	gosdkconfig "github.com/bizshuk/gosdk/cmd/config"
+	gosdkconfig "github.com/bizshuk/gosdk/v2/cmd/config"
 	"github.com/spf13/cobra"
 
 	"github.com/bizshuk/sessiond/svc/hook"

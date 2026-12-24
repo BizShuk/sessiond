@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	gosdkcfg "github.com/bizshuk/gosdk/config"
+	gosdkcfg "github.com/bizshuk/gosdk/v2/config"
 	"github.com/spf13/cobra"
 
 	"github.com/bizshuk/sessiond/svc/hook"

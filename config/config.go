@@ -10,7 +10,7 @@
 package config
 
 import (
-	gosdkcfg "github.com/bizshuk/gosdk/config"
+	gosdkcfg "github.com/bizshuk/gosdk/v2/config"
 	"github.com/bizshuk/sessiond/config/example"
 
 	"github.com/spf13/viper"

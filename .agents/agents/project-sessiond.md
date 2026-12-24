@@ -46,7 +46,6 @@ skills: [agent-spec, golang-dev]
 | Agent | 關係 | 依據 |
 | :--- | :--- | :--- |
 | `project-tools` | 上層分類 repo | 目錄結構 |
-| `project-agentsdk` | 相依 (上游) | go.mod / package.json |
 | `project-gosdk` | 相依 (上游) | go.mod / package.json |
 | `project-superset` | 摘要供 superset side panel 讀取 | README.md |
 
@@ -60,7 +59,6 @@ Function agents:
 | `f-testing` | engineering | 驗收條件, 測試缺口 | implemented |
 | `f-security` | engineering | secrets, 輸入驗證, 認證, CVE | implemented |
 | `f-solid` | engineering | 分層, 耦合, 命名一致性 | implemented |
-| `f-cost-evaluation` | finance | LLM / 外部 API 費用 | implemented |
 
 所需 skills: `agent-spec`, `golang-dev` (frontmatter 預載).
 
@@ -70,11 +68,12 @@ Function agents:
 
 1. 讀事實來源: `AGENTS.md`, `README.md`, `docs/terminology.md`, `README.todo`.
 2. 確認需求落在 `~/projects/tools/sessiond` 內; 範圍外的部分寫成 handoff 給對應 project agent.
-3. 本機執行: `pnpm run dev`.
-4. 實作 (需要時找 `f-developer`, 先與 `f-testing` 定驗收), 遵守 `品味`.
-5. 驗證: `pnpm run test`, `pnpm run lint`, `pnpm run build` -> 全數通過; 錯誤最多重試 5 次.
-6. 行為或結構有變: 同一次變更更新 `AGENTS.md` / `README.md`; 未完成項寫進 `README.todo`.
-7. 依協作規約回報; 使用者明說才 commit.
+3. 準備環境: `pnpm run run:setup`.
+4. 本機執行: `pnpm run dev`.
+5. 實作 (需要時找 `f-developer`, 先與 `f-testing` 定驗收), 遵守 `品味`.
+6. 驗證: `pnpm run test`, `pnpm run lint`, `pnpm run build` -> 全數通過; 錯誤最多重試 5 次.
+7. 行為或結構有變: 同一次變更更新 `AGENTS.md` / `README.md`; 未完成項寫進 `README.todo`.
+8. 依協作規約回報; 使用者明說才 commit.
 
 ## 品味 (Taste)
 

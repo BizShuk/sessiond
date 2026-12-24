@@ -6,6 +6,9 @@
       "session-index": {
         "paused": false
       },
+      "redact": {
+        "paused": false
+      },
       "_paused_doc": "Per-hook flag. sessiond pause/resume <hook> write sessiond.hooks.<hook>.paused into ~/.config/superset/settings.json"
     }
   }

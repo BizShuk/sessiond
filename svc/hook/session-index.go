@@ -15,7 +15,6 @@ import (
 	"time"
 
 	sessiondcfg "github.com/bizshuk/sessiond/config"
-	hooktpl "github.com/bizshuk/sessiond/config/template"
 )
 
 const indexKeep = 30 * 24 * time.Hour
@@ -461,61 +460,7 @@ func querySQLite(db, query string) (string, error) {
 }
 
 func installSessionIndex(opts InstallOptions) error {
-	if opts.Stdout == nil {
-		opts.Stdout = os.Stdout
-	}
-	if strings.Contains(opts.Command, "\n") {
-		return fmt.Errorf("command must be a single line")
-	}
-	bin := opts.Binary
-	if bin == "" {
-		path, err := os.Executable()
-		if err != nil {
-			return err
-		}
-		if resolved, err := filepath.EvalSymlinks(path); err == nil {
-			path = resolved
-		}
-		bin = path
-	}
-	if opts.Dir == "" {
-		return fmt.Errorf("hook script directory is empty")
-	}
-	body, err := sessionIndexScript(bin, opts.Command)
-	if err != nil {
-		return err
-	}
-	path := filepath.Join(opts.Dir, "session-index.sh")
-	fmt.Fprintf(opts.Stdout, "session-index\n  script: %s\n  parameter: host (claude|grok|agy|antigravity), forwarded as \"$@\"\n  example: %s agy\n", path, path)
-	existing, readErr := os.ReadFile(path)
-	if readErr == nil && string(existing) == body {
-		fmt.Fprintln(opts.Stdout, "  status: already installed")
-		return nil
-	}
-	if !opts.Apply {
-		fmt.Fprintln(opts.Stdout, "  status: would write (dry-run)")
-		return nil
-	}
-	if err := os.MkdirAll(opts.Dir, 0o755); err != nil {
-		return err
-	}
-	if err := os.WriteFile(path, []byte(body), 0o755); err != nil {
-		return err
-	}
-	if err := os.Chmod(path, 0o755); err != nil {
-		return err
-	}
-	fmt.Fprintln(opts.Stdout, "  status: written")
-	return nil
-}
-
-func sessionIndexScript(bin, command string) (string, error) {
-	return hooktpl.Render("session-index.sh", map[string]string{
-		"Binary":  shellQuote(bin),
-		"Command": command,
+	return installScript(SessionIndex, opts, func(path string) string {
+		return fmt.Sprintf("  parameter: host (claude|grok|agy|antigravity), forwarded as \"$@\"\n  example: %s agy\n", path)
 	})
-}
-
-func shellQuote(s string) string {
-	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }

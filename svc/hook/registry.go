@@ -11,6 +11,8 @@ const (
 	// SessionIndex is the daily session index invoked as
 	// `sessiond hook session-index [host]`.
 	SessionIndex = "session-index"
+	// Redact takes secrets out of what is sent to the model, invoked as `sessiond hook redact`.
+	Redact = "redact"
 )
 
 // InstallOptions writes one hook's install artifact. Command replaces the

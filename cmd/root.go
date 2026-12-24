@@ -13,7 +13,7 @@ func NewRootCmd() *cobra.Command {
 	root := &cobra.Command{
 		Use:           "sessiond",
 		Short:         "Agent lifecycle hooks",
-		Long:          "Runs named agent hooks. session-index records one line per session under ~/.config/sessiond/data/.",
+		Long:          "Runs named agent hooks, and scans session files for secrets. session-index records one line per session under ~/.config/sessiond/data/; redact takes secrets out of prompts and tool output.",
 		SilenceUsage:  true, // do not dump usage on run-time errors
 		SilenceErrors: true, // root prints errors itself with a clean format
 		Version:       "0.2.0",
@@ -25,6 +25,7 @@ func NewRootCmd() *cobra.Command {
 	root.AddCommand(InstallCmd)
 	root.AddCommand(PauseCmd)
 	root.AddCommand(ResumeCmd)
+	root.AddCommand(ScanCmd)
 
 	return root
 }

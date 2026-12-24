@@ -1,6 +1,6 @@
 # CLAUDE.md — sessiond 技術脈絡 (Technical Context)
 
-獨立 Go module `github.com/bizshuk/sessiond`，Go `1.26.0`。
+獨立 Go module `github.com/bizshuk/sessiond`，Go `1.26.12`。
 以 `gosdk` 取得 config/data 目錄。
 
 ## 結構 (Structure)
@@ -8,10 +8,12 @@
 ```text
 sessiond/
 ├── main.go              # composition root：config.Default + RootCmd
-├── cmd/                 # cobra 命令 (hook / install / pause / resume)
+├── cmd/                 # cobra 命令 (hook / install / pause / resume / scan)
 ├── config/              # gosdk config 整合 + Settings struct
 ├── svc/
-│   └── hook/            # hook registry；session-index 讀 stdin 後寫當日索引
+│   ├── hook/            # hook registry；session-index 寫當日索引, redact 遮蔽 prompt 與 tool 輸出
+│   ├── sanitize/        # 遮蔽 text / JSON / JSONL, 只改含憑證的字串
+│   └── scan/            # 找出各 agent 的 session 檔案並就地替換
 ├── docs/session/        # session 儲存契約文件
 └── plans/
 ```
@@ -19,7 +21,8 @@ sessiond/
 ## 分層規則 (Layering)
 
 ```text
-cmd  →  hook registry  →  session-index
+cmd  →  hook registry  →  session-index | redact  →  sanitize
+cmd  →  scan  →  sanitize  →  securitysdk/svc/redact
 ```
 
 - 新增 hook 在 `svc/hook` 註冊 `Run` 與 `Install`。
@@ -31,6 +34,10 @@ cmd  →  hook registry  →  session-index
   會 block Claude 的 `Stop` 事件。
 - `pause/resume 寫在 app-level 設定`：`~/.config/superset/settings.json`
   的 `sessiond.hooks.<hook>.paused` 只停該 hook。
+
+- `scan 預設只報告`：`--apply` 不可復原且不留備份, 所以由使用者明確指定。
+- `scan 不碰使用中的 session`：agent 會持續 append, 替換檔案會遺失新內容。
+- `偵測規則只在 securitysdk`：誤判或漏抓到 `platform/securitysdk` 修, 這裡不加規則。
 
 ## 輸出契約 (Storage Contract)
 

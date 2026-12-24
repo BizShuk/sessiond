@@ -27,6 +27,7 @@ var InstallHookCmd = &cobra.Command{
 		"That argument is the host:\n\n" +
 		"  <script>       auto-detects grok or claude\n" +
 		"  <script> agy   records the line as agy\n\n" +
+		"redact writes <config>/hooks/redact.sh, and prints the settings that wire it into Claude Code.\n\n" +
 		"Dry-run by default; pass --apply to write the script.",
 	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {

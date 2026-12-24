@@ -22,8 +22,8 @@ var opaque = map[string]bool{"data": true, "base64": true, "signature": true}
 const maxWord = 4000
 
 // Text redacts plain text.
-func Text(f *redact.Filter, text []byte) ([]byte, redact.Result) {
-	res := f.Redact(string(text))
+func Text(f *redact.Filter, text []byte) ([]byte, Result) {
+	res := Result{f.Redact(string(text)), []string{string(text)}}
 	if len(res.Findings) == 0 {
 		return text, res
 	}
@@ -31,16 +31,16 @@ func Text(f *redact.Filter, text []byte) ([]byte, redact.Result) {
 }
 
 // JSON redacts the string values of one JSON document.
-func JSON(f *redact.Filter, doc []byte) ([]byte, redact.Result, error) {
+func JSON(f *redact.Filter, doc []byte) ([]byte, Result, error) {
 	if !json.Valid(doc) {
-		return nil, redact.Result{}, fmt.Errorf("sanitize: not valid JSON")
+		return nil, Result{}, fmt.Errorf("sanitize: not valid JSON")
 	}
 	return replace(f, doc, values(doc, 0, nil))
 }
 
 // JSONL redacts a file of one JSON document per line. All lines share their placeholders. A line
 // that is not JSON, such as one cut off by a crash, is redacted as text.
-func JSONL(f *redact.Filter, file []byte) ([]byte, redact.Result, error) {
+func JSONL(f *redact.Filter, file []byte) ([]byte, Result, error) {
 	var spans []span
 	at := 0
 	for line := range bytes.Lines(file) {
@@ -88,14 +88,14 @@ func values(doc []byte, at int, out []span) []span {
 	return out
 }
 
-func replace(f *redact.Filter, src []byte, spans []span) ([]byte, redact.Result, error) {
+func replace(f *redact.Filter, src []byte, spans []span) ([]byte, Result, error) {
 	var kept []span
 	var texts []string
 	for _, s := range spans {
 		text := string(src[s.start:s.end])
 		if !s.plain {
 			if err := json.Unmarshal(src[s.start:s.end], &text); err != nil {
-				return nil, redact.Result{}, fmt.Errorf("sanitize: %w", err)
+				return nil, Result{}, fmt.Errorf("sanitize: %w", err)
 			}
 		}
 		if text == "" || len(text) > maxWord && !strings.ContainsAny(text[:maxWord], " \n") {
@@ -103,7 +103,7 @@ func replace(f *redact.Filter, src []byte, spans []span) ([]byte, redact.Result,
 		}
 		kept, texts = append(kept, s), append(texts, text)
 	}
-	res := f.Redact(texts...)
+	res := Result{f.Redact(texts...), texts}
 	if len(res.Findings) == 0 {
 		return src, res, nil
 	}
@@ -121,7 +121,7 @@ func replace(f *redact.Filter, src []byte, spans []span) ([]byte, redact.Result,
 			enc := json.NewEncoder(&quoted)
 			enc.SetEscapeHTML(false)
 			if err := enc.Encode(res.Texts[i]); err != nil {
-				return nil, redact.Result{}, fmt.Errorf("sanitize: %w", err)
+				return nil, Result{}, fmt.Errorf("sanitize: %w", err)
 			}
 			out.Write(bytes.TrimRight(quoted.Bytes(), "\n"))
 		}

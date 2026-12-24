@@ -18,6 +18,7 @@ import (
 
 var (
 	scanApply  bool
+	scanShow   bool
 	scanDays   int
 	scanAgents []string
 	scanOnly   []string
@@ -28,7 +29,8 @@ var ScanCmd = &cobra.Command{
 	Use:   "scan [session-id]",
 	Short: "Find secrets in session files and replace them with placeholders",
 	Long: "Scans the session files of claude, grok, antigravity and agy for credentials and passwords, " +
-		"and lists the files with counts, never the values.\n\n" +
+		"and lists the files with counts. The values are printed only with --show; " +
+		"run that in your own terminal, because an agent that runs it records them in its session.\n\n" +
 		"Reports only by default; pass --apply to replace the values in the files. That cannot be undone " +
 		"and no backup is kept. Sessions used in the last 10 minutes are left alone.",
 	Args: cobra.MaximumNArgs(1),
@@ -56,7 +58,7 @@ var ScanCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		opts := scan.Options{Home: home, Agents: scanAgents, Filter: filter, Apply: scanApply, Now: time.Now()}
+		opts := scan.Options{Home: home, Agents: scanAgents, Filter: filter, Apply: scanApply, Show: scanShow, Now: time.Now()}
 		if len(args) == 1 {
 			opts.Session = args[0]
 		}
@@ -87,6 +89,9 @@ func printReport(cmd *cobra.Command, rep scan.Report) error {
 			counts = append(counts, fmt.Sprintf("%s=%d", k, h.Counts[k]))
 		}
 		fmt.Fprintf(w, "%s\t%s\t%s\t%s\n", state, h.Agent, strings.Join(counts, " "), h.Path)
+		for _, v := range h.Values {
+			fmt.Fprintf(w, "    %s %q\n", v.Placeholder, v.Text)
+		}
 	}
 	if err := w.Flush(); err != nil {
 		return err
@@ -106,6 +111,7 @@ func printReport(cmd *cobra.Command, rep scan.Report) error {
 
 func init() {
 	ScanCmd.Flags().BoolVar(&scanApply, "apply", false, "replace the values in the files (default: report only)")
+	ScanCmd.Flags().BoolVar(&scanShow, "show", false, "print the found values in plain text")
 	ScanCmd.Flags().IntVar(&scanDays, "days", 1, "files changed in the last N days, 0 = all; ignored with a session ID")
 	ScanCmd.Flags().StringSliceVar(&scanAgents, "agent", nil, "agents to scan: claude, grok, antigravity, agy (default all)")
 	ScanCmd.Flags().StringSliceVar(&scanOnly, "only", nil, "categories: credential, password, pii (default credential,password)")

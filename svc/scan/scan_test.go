@@ -100,6 +100,18 @@ func TestReportThenApply(t *testing.T) {
 	}
 }
 
+func TestShow(t *testing.T) {
+	now := time.Now()
+	dir := home(t, now.Add(-time.Hour), ".claude/projects/-work/s1.jsonl")
+	if h := run(t, Options{Home: dir, Now: now}).Hits[0]; h.Values != nil {
+		t.Errorf("values without Show: %v", h.Values)
+	}
+	h := run(t, Options{Home: dir, Now: now, Show: true}).Hits[0]
+	if len(h.Values) != 1 || h.Values[0].Text != "hunter22" || h.Values[0].Placeholder != "[PASSWORD_1]" {
+		t.Errorf("values: %+v", h.Values)
+	}
+}
+
 // While a subagent writes, the main file of its session is in use as well.
 func TestApplyLeavesActiveSession(t *testing.T) {
 	now := time.Now()

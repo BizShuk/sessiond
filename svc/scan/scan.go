@@ -30,13 +30,15 @@ type Options struct {
 	Since   time.Time // files changed after this
 	Filter  *redact.Filter
 	Apply   bool // replace; otherwise only report
+	Show    bool // keep the found values in the hits
 	Now     time.Time
 }
 
-// Hit is one file with secrets. It holds counts, never the values.
+// Hit is one file with secrets. It holds the values only when Options.Show is set.
 type Hit struct {
 	Agent, Session, Path string
 	Counts               map[string]int // by "<category>.<kind>"
+	Values               []sanitize.Value
 	Replaced             bool
 	Skipped              string // why Apply left the file alone
 }
@@ -99,7 +101,7 @@ func process(f file, opts Options, active bool) (*Hit, error) {
 		return nil, err
 	}
 	var out []byte
-	var res redact.Result
+	var res sanitize.Result
 	switch filepath.Ext(f.path) {
 	case ".jsonl":
 		out, res, err = sanitize.JSONL(opts.Filter, src)
@@ -115,6 +117,9 @@ func process(f file, opts Options, active bool) (*Hit, error) {
 		return nil, nil
 	}
 	hit := &Hit{Agent: f.agent, Session: f.session, Path: f.path, Counts: res.Counts()}
+	if opts.Show {
+		hit.Values = res.Values()
+	}
 	if !opts.Apply {
 		return hit, nil
 	}

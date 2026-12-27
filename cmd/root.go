@@ -26,6 +26,7 @@ func NewRootCmd() *cobra.Command {
 	root.AddCommand(PauseCmd)
 	root.AddCommand(ResumeCmd)
 	root.AddCommand(ScanCmd)
+	root.AddCommand(SummarizeCmd)
 
 	return root
 }

@@ -17,6 +17,8 @@ sessiond scan --show                         # 同時列出尚未替換的值 (�
 sessiond scan --show full                    # 連已替換的項目也列出
 sessiond scan --apply                        # 就地替換成 [PASSWORD_1] 這類 placeholder
 sessiond summarize <path>                    # 輸出單一 session (檔案或資料夾) 的 Markdown summary
+sessiond move <session-id> <new-path>        # 預覽將 session 移到新專案路徑 (dry-run)
+sessiond move <session-id> <new-path> --apply # 實際移動 session 並更新 cwd/project metadata
 sessiond pause <hook>                        # 暫停一個 hook (session-index, redact)
 sessiond resume <hook>                       # 恢復一個 hook
 sessiond --version

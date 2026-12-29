@@ -23,6 +23,7 @@ func NewRootCmd() *cobra.Command {
 	root.AddCommand(gosdkcmd.ConfigCmd)
 	root.AddCommand(HookCmd)
 	root.AddCommand(InstallCmd)
+	root.AddCommand(MoveCmd)
 	root.AddCommand(PauseCmd)
 	root.AddCommand(ResumeCmd)
 	root.AddCommand(ScanCmd)
